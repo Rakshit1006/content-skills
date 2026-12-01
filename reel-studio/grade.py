@@ -47,6 +47,17 @@ PRESETS = {
         "noise=alls=8:allf=t",
         "vignette=PI/3.6",
     ],
+    # Camcorder / lo-fi: lifted blacks, faded colour, warm cast, soft focus, heavy grain, slight colour fringing
+    "camcorder": [
+        "hqdn3d=2:2:5:5",
+        "curves=master='0/0.09 0.3/0.33 0.7/0.72 1/0.9'",
+        "colorbalance=rs=0.04:bs=-0.02:rm=0.04:gm=0.01:bm=-0.04:rh=0.03:bh=-0.03",
+        "eq=saturation=0.78:contrast=0.96",
+        "rgbashift=rh=3:bh=-3",
+        "gblur=sigma=0.8",
+        "noise=alls=18:allf=t",
+        "vignette=PI/4",
+    ],
     # Clean bright: daylight / outdoor covers, neutral and crisp
     "clean-bright": [
         "hqdn3d=1:1:3:3",

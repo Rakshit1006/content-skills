@@ -53,9 +53,18 @@ def main(folder, video=None):
 
     # 3. late / short text
     layouts = cfg["layouts"]
-    cards = {}
-    for m in re.finditer(r'<div id="line(\d+)" class="cap ([a-z]+) clip" data-start="([\d.]+)" data-duration="([\d.]+)"', page):
-        cards[int(m.group(1))] = (m.group(2), float(m.group(3)), float(m.group(3)) + float(m.group(4)))
+    cards, zoned = {}, []
+    for m in re.finditer(r'<div id="([a-z]+)(\d*)" class="([^"]*)"([^>]*)>', page):
+        attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', m.group(4)))
+        if "data-start" not in attrs or "data-duration" not in attrs:
+            continue
+        s0 = float(attrs["data-start"]); e0 = s0 + float(attrs["data-duration"])
+        if m.group(1) == "line":
+            cards[int(m.group(2))] = (m.group(3).replace("cap ", "").replace(" clip", ""), s0, e0)
+        if "data-zone" in attrs:
+            z0, z1 = (int(v) for v in attrs["data-zone"].split("-"))
+            zx = tuple(int(v) for v in attrs["data-zonex"].split("-")) if "data-zonex" in attrs else (0, 1080)
+            zoned.append((s0, e0, z0, z1, m.group(1) + m.group(2), zx))
     for i, (lay, s, e) in cards.items():
         L = lines[i]
         if s > L["start"] + 0.05:
@@ -87,14 +96,15 @@ def main(folder, video=None):
             else:
                 rows += {"hero": 158, "finale": 139}.get(lay, 110)
         return top + rows
-    zones = [(s, e, 0, cap_bottom(lay, i), f"line {i}") for i, (lay, s, e) in cards.items()]
-    hk = cfg.get("hook")
+    named = {z[4] for z in zoned}
+    zones = list(zoned) + [(s, e, 0, cap_bottom(lay, i), f"line {i}", (0, 1080)) for i, (lay, s, e) in cards.items() if f"line{i}" not in named]
+    hk = cfg.get("hook") if cfg.get("template", "signature") == "signature" else None
     if hk:
-        zones.append((0, hk["until"], 250, 250 + 130 * len(hk["messages"]), "hook"))
-    tz = cfg.get("tease")
+        zones.append((0, hk["until"], 250, 250 + 130 * len(hk["messages"]), "hook", (0, 1080)))
+    tz = cfg.get("tease") if cfg.get("template", "signature") == "signature" else None
     if tz:
         tend = lines[tz["to_line"]]["start"]
-        zones.append((tz["from"], tend, st.get("tease_top", 1300), st.get("tease_top", 1300) + 250, "tease"))
+        zones.append((tz["from"], tend, st.get("tease_top", 1300), st.get("tease_top", 1300) + 250, "tease", (0, 1080)))
     det = cv2.FaceDetectorYN.create(str(Path(__file__).resolve().parent / "models" / "yunet.onnx"), "", (540, 960), 0.6)
     cap = cv2.VideoCapture(str(vid))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
@@ -114,10 +124,11 @@ def main(folder, video=None):
                 seen += 1
                 x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
                 fy0, fy1 = y * 2, (y + h) * 2
-                for s, e, z0, z1, name in zones:
-                    if s <= t <= e and z0 < fy1 - 0.15 * (fy1 - fy0) and z1 > fy0 + 0.25 * (fy1 - fy0):
+                fx0, fx1 = x * 2, (x + w) * 2
+                for s, e, z0, z1, name, (zx0, zx1) in zones:
+                    if s <= t <= e and z0 < fy1 - 0.15 * (fy1 - fy0) and z1 > fy0 + 0.25 * (fy1 - fy0) and zx0 < fx1 - 0.2 * (fx1 - fx0) and zx1 > fx0 + 0.2 * (fx1 - fx0):
                         if t - last_flag > 1.0:
-                            flags.append(f"[4 face] {name} overlaps the face at {t:.1f}s (face y {fy0}-{fy1}, text y {z0}-{z1})")
+                            flags.append(f"[4 face] {name} overlaps the face at {t:.1f}s (face x {fx0}-{fx1} y {fy0}-{fy1}, text x {zx0}-{zx1} y {z0}-{z1})")
                             cv2.imwrite(str(vdir / f"face_{t:.1f}.jpg"), cv2.resize(fr, (540, 960)))
                         hits += 1; last_flag = t
             n += 1

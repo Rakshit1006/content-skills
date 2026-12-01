@@ -1,0 +1,14 @@
+*.mp4
+*.mov
+*.MOV
+*.MP4
+*.wav
+*.png
+*.jpg
+words.json
+timings.json
+render.log
+hf/
+verify/
+__pycache__/
+.DS_Store

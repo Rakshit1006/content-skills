@@ -1,0 +1,72 @@
+{
+ "duration": 36.2,
+ "style": {
+  "accent": "#FFD54A",
+  "cap_top": 270,
+  "hero_top": 300,
+  "tease_top": 1300
+ },
+ "hook": {
+  "until": 5.35,
+  "messages": [
+   {
+    "from": "them",
+    "text": "Bro do you listen to Aditya Rikhari??",
+    "at": 0.15
+   },
+   {
+    "from": "me",
+    "text": "Oh, like Sahiba and Paro?",
+    "at": 1.2
+   },
+   {
+    "from": "them",
+    "text": "No. The core Aditya Rikhari",
+    "at": 2.5
+   }
+  ]
+ },
+ "tease": {
+  "text": "Wait for the falsetto",
+  "from": 6.0,
+  "countdown": 5,
+  "to_line": 6
+ },
+ "layouts": [
+  "hidden",
+  "hidden",
+  "left",
+  "right",
+  "left",
+  "right",
+  "hero",
+  "left",
+  "finale"
+ ],
+ "camera": {
+  "open_from": 1.12,
+  "origin": "58% 42%",
+  "punches": [
+   {
+    "line": 6,
+    "scale": 1.17,
+    "pan": -12,
+    "hold_to": "line:7",
+    "release": 1.04,
+    "flash": "#ffffff",
+    "flash_opacity": 0.55,
+    "letterbox": true
+   },
+   {
+    "line": 8,
+    "word": 4,
+    "scale": 1.2,
+    "hold_to": 35.2,
+    "release": 1.06,
+    "flash": "#ffc27a",
+    "flash_opacity": 0.4
+   }
+  ]
+ },
+ "grade": "warm-film"
+}
